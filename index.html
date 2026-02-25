@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#FAFAFA">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>One Thing</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #FAFAFA;
+      --text: #1A1A1A;
+      --text-secondary: #666666;
+      --text-tertiary: #999999;
+      --accent: #4ADE80;
+      --accent-hover: #3EC96F;
+      --accent-glow: rgba(74, 222, 128, 0.15);
+      --accent-dim: rgba(74, 222, 128, 0.5);
+      --danger: #F87171;
+      --danger-glow: rgba(248, 113, 113, 0.15);
+      --panel-bg: #FFFFFF;
+      --input-bg: #F0F0F0;
+      --input-border: #E0E0E0;
+      --input-focus: #4ADE80;
+      --toggle-off: #CCCCCC;
+      --toggle-on: #4ADE80;
+      --divider: #E5E5E5;
+      --card-bg: rgba(0, 0, 0, 0.02);
+      --card-border: rgba(0, 0, 0, 0.06);
+      --btn-bg: rgba(0, 0, 0, 0.03);
+      --btn-hover: rgba(74, 222, 128, 0.08);
+    }
+
+    .dark {
+      --bg: #1A1A1A;
+      --text: #F0F0F0;
+      --text-secondary: #999999;
+      --text-tertiary: #666666;
+      --accent: #4ADE80;
+      --accent-hover: #5BEF91;
+      --accent-glow: rgba(74, 222, 128, 0.2);
+      --accent-dim: rgba(74, 222, 128, 0.5);
+      --danger: #F87171;
+      --danger-glow: rgba(248, 113, 113, 0.2);
+      --panel-bg: #242424;
+      --input-bg: #2A2A2A;
+      --input-border: #3A3A3A;
+      --input-focus: #4ADE80;
+      --toggle-off: #555555;
+      --toggle-on: #4ADE80;
+      --divider: #333333;
+      --card-bg: rgba(255, 255, 255, 0.03);
+      --card-border: rgba(255, 255, 255, 0.06);
+      --btn-bg: rgba(255, 255, 255, 0.04);
+      --btn-hover: rgba(74, 222, 128, 0.1);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.4s, color 0.4s;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── Screens ── */
+    .screen {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+    }
+    .screen[hidden] { display: none; }
+
+    .screen-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 24px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    /* ── Nav Buttons ── */
+    .nav-btn {
+      position: fixed;
+      top: 16px;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 10px;
+      border-radius: 12px;
+      transition: color 0.2s, background 0.2s, border-color 0.2s;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .nav-btn:hover {
+      color: var(--text);
+      background: var(--btn-hover);
+      border-color: var(--accent-dim);
+    }
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+    .nav-btn[hidden] { display: none; }
+
+    .settings-btn { right: 16px; }
+    .history-btn { left: 16px; }
+
+    /* ── Onboarding ── */
+    #onboarding {
+      gap: 0;
+    }
+
+    .onboard-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 24px;
+      width: 100%;
+      max-width: 340px;
+      animation: fadeIn 0.4s ease;
+    }
+    .onboard-step[hidden] { display: none; }
+
+    .onboard-title {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      color: var(--text);
+    }
+
+    .onboard-subtitle {
+      font-size: 17px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      max-width: 300px;
+    }
+
+    .onboard-form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .time-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .time-row label {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .time-input {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 16px;
+      font-family: inherit;
+      -webkit-appearance: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: auto;
+    }
+    .time-input:focus {
+      outline: none;
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* ── Primary Button ── */
+    .primary-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 48px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      letter-spacing: 0.3px;
+      width: 100%;
+      max-width: 300px;
+    }
+    .primary-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .primary-btn:not(:disabled):hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+    .primary-btn:not(:disabled):active {
+      transform: translateY(0);
+    }
+
+    /* ── Secondary Button ── */
+    .secondary-btn {
+      background: none;
+      color: var(--text-tertiary);
+      border: none;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .secondary-btn:hover {
+      color: var(--text-secondary);
+    }
+
+    /* ── Morning Screen ── */
+    .prompt-text {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+    .prompt-text strong {
+      color: var(--accent);
+    }
+
+    .thing-input {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 2px solid var(--input-border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 18px;
+      font-family: inherit;
+      text-align: center;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+    .thing-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-glow);
+    }
+    .thing-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    /* ── Day Screen ── */
+    .state-label {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-tertiary);
+    }
+
+    .the-thing {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+      letter-spacing: -0.3px;
+      max-width: 100%;
+      word-wrap: break-word;
+    }
+
+    .set-time {
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    /* ── Evening Screen ── */
+    .evening-prompt {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    .yes-no-buttons {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .yes-btn, .no-btn {
+      flex: 1;
+      padding: 16px 24px;
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .yes-btn {
+      background: var(--accent);
+      color: #000;
+    }
+    .yes-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+    .no-btn {
+      background: var(--danger);
+      color: #FFF;
+    }
+    .no-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px var(--danger-glow);
+    }
+    .yes-btn:active, .no-btn:active {
+      transform: translateY(0);
+    }
+
+    /* ── Completed Screen ── */
+    .result-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      font-weight: 700;
+    }
+    .result-icon.done {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+    .result-icon.missed {
+      background: var(--danger-glow);
+      color: var(--danger);
+    }
+
+    .result-label {
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .result-label.done { color: var(--accent); }
+    .result-label.missed { color: var(--danger); }
+
+    /* ── Streaks ── */
+    .streaks {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .streak-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .streak-count {
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .streak-label {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    /* ── History Overlay ── */
+    .history-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.3s;
+    }
+    .history-overlay[hidden] { display: none; }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--divider);
+      flex-shrink: 0;
+    }
+
+    .history-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .history-close {
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 10px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .history-close:hover {
+      color: var(--text);
+      background: var(--btn-hover);
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 24px 24px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .history-empty {
+      text-align: center;
+      color: var(--text-tertiary);
+      padding: 60px 20px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+    .history-item:last-child { border-bottom: none; }
+
+    .history-status {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .history-done {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+    .history-missed {
+      background: var(--danger-glow);
+      color: var(--danger);
+    }
+    .history-pending {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-tertiary);
+    }
+
+    .history-details {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .history-date {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .history-thing {
+      font-size: 15px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── Settings Panel ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+      z-index: 20;
+    }
+    .overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(340px, 88vw);
+      background: var(--panel-bg);
+      border-left: 1px solid var(--divider);
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 30;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      overflow-y: auto;
+    }
+    .panel.open {
+      transform: translateX(0);
+    }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .panel-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 10px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .panel-close:hover {
+      color: var(--text);
+      background: var(--btn-hover);
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-tertiary);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .setting-label {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .setting-hint {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    /* ── Toggle Switch ── */
+    .toggle {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--toggle-off);
+      border-radius: 14px;
+      transition: background 0.3s;
+    }
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle input:checked + .toggle-slider {
+      background: var(--toggle-on);
+    }
+    .toggle input:checked + .toggle-slider::before {
+      transform: translateX(22px);
+    }
+
+    /* ── Danger Button ── */
+    .danger-btn {
+      background: none;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      width: 100%;
+    }
+    .danger-btn:hover {
+      background: var(--danger-glow);
+    }
+
+    /* ── Notification Status ── */
+    .notif-status {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-style: italic;
+    }
+    .notif-status:empty { display: none; }
+
+    /* ── Confirm Dialog ── */
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 24px;
+    }
+    .confirm-overlay[hidden] { display: none; }
+
+    .confirm-dialog {
+      background: var(--panel-bg);
+      border-radius: 16px;
+      padding: 28px 24px;
+      max-width: 320px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .confirm-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .confirm-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .confirm-cancel {
+      flex: 1;
+      padding: 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--text);
+      transition: background 0.2s;
+    }
+    .confirm-cancel:hover { background: var(--card-bg); }
+
+    .confirm-delete {
+      flex: 1;
+      padding: 12px;
+      background: var(--danger);
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      color: #FFF;
+      transition: opacity 0.2s;
+    }
+    .confirm-delete:hover { opacity: 0.9; }
+
+    /* ── Animation ── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .screen-content { animation: fadeIn 0.4s ease; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Nav Buttons ── -->
+  <button class="nav-btn history-btn" id="historyBtn" aria-label="History" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+      <line x1="16" y1="2" x2="16" y2="6"></line>
+      <line x1="8" y1="2" x2="8" y2="6"></line>
+      <line x1="3" y1="10" x2="21" y2="10"></line>
+    </svg>
+  </button>
+
+  <button class="nav-btn settings-btn" id="settingsBtn" aria-label="Settings" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+
+  <!-- ── Onboarding Screen ── -->
+  <div class="screen" id="onboarding">
+    <div class="onboard-step" id="onboardStep1">
+      <h1 class="onboard-title">One Thing</h1>
+      <p class="onboard-subtitle">Focus on ONE thing each day.<br>No task lists. No noise. Just clarity.</p>
+      <button class="primary-btn" id="onboardNext1">Get Started</button>
+    </div>
+
+    <div class="onboard-step" id="onboardStep2" hidden>
+      <h2 style="font-size: 22px; font-weight: 700;">When should we check in?</h2>
+      <p class="onboard-subtitle">We'll send a morning reminder and an evening check-in.</p>
+      <div class="onboard-form">
+        <div class="time-row">
+          <label for="onboardMorningTime">Morning prompt</label>
+          <input type="time" class="time-input" id="onboardMorningTime" value="07:00">
+        </div>
+        <div class="time-row">
+          <label for="onboardEveningTime">Evening check-in</label>
+          <input type="time" class="time-input" id="onboardEveningTime" value="20:00">
+        </div>
+      </div>
+      <button class="primary-btn" id="onboardNext2">Continue</button>
+    </div>
+
+    <div class="onboard-step" id="onboardStep3" hidden>
+      <h2 style="font-size: 22px; font-weight: 700;">Stay on track</h2>
+      <p class="onboard-subtitle">Enable notifications so we can remind you morning and evening.</p>
+      <button class="primary-btn" id="onboardEnableNotifs">Enable Notifications</button>
+      <button class="secondary-btn" id="onboardSkipNotifs">Skip for now</button>
+    </div>
+  </div>
+
+  <!-- ── Morning Screen ── -->
+  <div class="screen" id="morningScreen" hidden>
+    <div class="screen-content">
+      <p class="prompt-text">What's the <strong>ONE</strong> thing<br>that matters today?</p>
+      <input type="text" class="thing-input" id="thingInput" placeholder="Type your one thing..." maxlength="200" autocomplete="off">
+      <button class="primary-btn" id="setBtn" disabled>Set</button>
+      <div class="streaks" id="morningStreaks"></div>
+    </div>
+  </div>
+
+  <!-- ── Day Screen ── -->
+  <div class="screen" id="dayScreen" hidden>
+    <div class="screen-content">
+      <p class="state-label">Today's one thing</p>
+      <p class="the-thing" id="dayThing"></p>
+      <p class="set-time" id="daySetTime"></p>
+      <div class="streaks" id="dayStreaks"></div>
+    </div>
+  </div>
+
+  <!-- ── Evening Screen ── -->
+  <div class="screen" id="eveningScreen" hidden>
+    <div class="screen-content">
+      <p class="state-label">Your one thing today</p>
+      <p class="the-thing" id="eveningThing"></p>
+      <p class="evening-prompt">Did you do it?</p>
+      <div class="yes-no-buttons">
+        <button class="yes-btn" id="yesBtn">Yes</button>
+        <button class="no-btn" id="noBtn">No</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Completed Screen ── -->
+  <div class="screen" id="completedScreen" hidden>
+    <div class="screen-content">
+      <div class="result-icon" id="resultIcon"></div>
+      <p class="result-label" id="resultLabel"></p>
+      <p class="the-thing" id="completedThing"></p>
+      <div class="streaks" id="completedStreaks"></div>
+    </div>
+  </div>
+
+  <!-- ── History Overlay ── -->
+  <div class="history-overlay" id="historyOverlay" hidden>
+    <div class="history-header">
+      <h2>History</h2>
+      <button class="history-close" id="historyClose" aria-label="Close history">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+  <!-- ── Settings Overlay ── -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ── Settings Panel ── -->
+  <div class="panel" id="panel">
+    <button class="panel-close" id="panelClose" aria-label="Close settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <h2 class="panel-title">Settings</h2>
+
+    <!-- Notifications -->
+    <div class="setting-group">
+      <div class="section-label">Notifications</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Enable notifications</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="notifToggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="notif-status" id="notifStatus"></div>
+      <div class="setting-row">
+        <div class="setting-label">Morning prompt</div>
+        <input type="time" class="time-input" id="settingsMorningTime" value="07:00">
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">Evening check-in</div>
+        <input type="time" class="time-input" id="settingsEveningTime" value="20:00">
+      </div>
+    </div>
+
+    <!-- Appearance -->
+    <div class="setting-group">
+      <div class="section-label">Appearance</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="themeLabel">Dark Mode</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="themeToggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Data -->
+    <div class="setting-group">
+      <div class="section-label">Data</div>
+      <button class="danger-btn" id="clearHistoryBtn">Clear All History</button>
+    </div>
+  </div>
+
+  <!-- ── Confirm Dialog ── -->
+  <div class="confirm-overlay" id="confirmOverlay" hidden>
+    <div class="confirm-dialog">
+      <p class="confirm-title">Clear all history?</p>
+      <p class="confirm-text">This will delete all your entries, streaks, and history. This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="confirm-cancel" id="confirmCancel">Cancel</button>
+        <button class="confirm-delete" id="confirmDelete">Delete All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── Utilities ──
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function getDateKey(date) {
+      const d = date || new Date();
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function getPreviousDateKey(dateKey) {
+      const d = new Date(dateKey + "T12:00:00");
+      d.setDate(d.getDate() - 1);
+      return getDateKey(d);
+    }
+
+    function parseTimeToday(timeStr) {
+      const [hours, minutes] = timeStr.split(":").map(Number);
+      const d = new Date();
+      d.setHours(hours, minutes, 0, 0);
+      return d;
+    }
+
+    function formatTime(isoStr) {
+      const d = new Date(isoStr);
+      return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    }
+
+    function formatDateDisplay(dateKey) {
+      const d = new Date(dateKey + "T12:00:00");
+      return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+    }
+
+    // ── Storage ──
+    function getEntries() {
+      const raw = localStorage.getItem("ot-entries");
+      return raw ? JSON.parse(raw) : {};
+    }
+
+    function saveEntries(entries) {
+      localStorage.setItem("ot-entries", JSON.stringify(entries));
+    }
+
+    function getEntry(dateKey) {
+      return getEntries()[dateKey] || null;
+    }
+
+    function saveEntry(entry) {
+      const entries = getEntries();
+      entries[entry.date] = entry;
+      saveEntries(entries);
+    }
+
+    function getSettings() {
+      const raw = localStorage.getItem("ot-settings");
+      return raw ? JSON.parse(raw) : {
+        morningTime: "07:00",
+        eveningTime: "20:00",
+        notificationsEnabled: false
+      };
+    }
+
+    function saveSettings(settings) {
+      localStorage.setItem("ot-settings", JSON.stringify(settings));
+    }
+
+    function isOnboarded() {
+      return localStorage.getItem("ot-onboarded") === "true";
+    }
+
+    // ── Streak Calculation ──
+    function calculateCurrentSettingStreak() {
+      const entries = getEntries();
+      const today = getDateKey(new Date());
+      let count = 0;
+      let checkDate = today;
+
+      while (true) {
+        const entry = entries[checkDate];
+        if (entry && entry.oneThing) {
+          count++;
+          checkDate = getPreviousDateKey(checkDate);
+        } else if (checkDate === today) {
+          // Today not set yet — skip, check from yesterday
+          checkDate = getPreviousDateKey(checkDate);
+        } else {
+          break;
+        }
+      }
+      return count;
+    }
+
+    function calculateCurrentCompletionStreak() {
+      const entries = getEntries();
+      const today = getDateKey(new Date());
+      let count = 0;
+      let checkDate = today;
+
+      while (true) {
+        const entry = entries[checkDate];
+        if (entry && entry.completed === true) {
+          count++;
+          checkDate = getPreviousDateKey(checkDate);
+        } else if (checkDate === today && (!entry || entry.completed === null || entry.completed === undefined)) {
+          // Today not answered yet — skip, check from yesterday
+          checkDate = getPreviousDateKey(checkDate);
+        } else {
+          break;
+        }
+      }
+      return count;
+    }
+
+    function renderStreaks(containerId) {
+      const container = document.getElementById(containerId);
+      const settingStreak = calculateCurrentSettingStreak();
+      const completionStreak = calculateCurrentCompletionStreak();
+      container.innerHTML = `
+        <div class="streak-badge">
+          <span class="streak-count">${settingStreak}</span>
+          <span class="streak-label">day${settingStreak !== 1 ? "s" : ""} set</span>
+        </div>
+        <div class="streak-badge">
+          <span class="streak-count">${completionStreak}</span>
+          <span class="streak-label">day${completionStreak !== 1 ? "s" : ""} done</span>
+        </div>
+      `;
+    }
+
+    // ── Reconcile Past Entries ──
+    function reconcilePastEntries() {
+      const entries = getEntries();
+      const todayKey = getDateKey(new Date());
+      let changed = false;
+
+      for (const dateKey of Object.keys(entries)) {
+        if (dateKey >= todayKey) continue;
+        const entry = entries[dateKey];
+        if (entry.oneThing && (entry.completed === null || entry.completed === undefined)) {
+          entry.completed = false;
+          changed = true;
+        }
+      }
+
+      if (changed) saveEntries(entries);
+    }
+
+    // ── State Machine ──
+    function determineAppState() {
+      if (!isOnboarded()) return "onboarding";
+
+      const now = new Date();
+      const todayKey = getDateKey(now);
+      const entry = getEntry(todayKey);
+      const settings = getSettings();
+      const eveningTime = parseTimeToday(settings.eveningTime);
+
+      if (!entry || !entry.oneThing) return "morning";
+      if (entry.completed === true || entry.completed === false) return "completed";
+      if (now >= eveningTime) return "evening";
+      return "day";
+    }
+
+    // ── Screen Renderers ──
+    function renderMorning() {
+      document.getElementById("thingInput").value = "";
+      document.getElementById("setBtn").disabled = true;
+      renderStreaks("morningStreaks");
+    }
+
+    function renderDay() {
+      const todayKey = getDateKey(new Date());
+      const entry = getEntry(todayKey);
+      if (!entry) return;
+
+      document.getElementById("dayThing").textContent = entry.oneThing;
+      document.getElementById("daySetTime").textContent = "Set at " + formatTime(entry.setAt);
+      renderStreaks("dayStreaks");
+    }
+
+    function renderEvening() {
+      const todayKey = getDateKey(new Date());
+      const entry = getEntry(todayKey);
+      if (!entry) return;
+
+      document.getElementById("eveningThing").textContent = entry.oneThing;
+    }
+
+    function renderCompleted() {
+      const todayKey = getDateKey(new Date());
+      const entry = getEntry(todayKey);
+      if (!entry) return;
+
+      const icon = document.getElementById("resultIcon");
+      const label = document.getElementById("resultLabel");
+
+      if (entry.completed === true) {
+        icon.textContent = "\u2713";
+        icon.className = "result-icon done";
+        label.textContent = "Done";
+        label.className = "result-label done";
+      } else {
+        icon.textContent = "\u2717";
+        icon.className = "result-icon missed";
+        label.textContent = "Not today";
+        label.className = "result-label missed";
+      }
+
+      document.getElementById("completedThing").textContent = entry.oneThing;
+      renderStreaks("completedStreaks");
+    }
+
+    function renderState() {
+      const state = determineAppState();
+
+      // Hide all screens
+      document.getElementById("onboarding").hidden = true;
+      document.getElementById("morningScreen").hidden = true;
+      document.getElementById("dayScreen").hidden = true;
+      document.getElementById("eveningScreen").hidden = true;
+      document.getElementById("completedScreen").hidden = true;
+
+      // Show/hide nav buttons
+      const showNav = state !== "onboarding";
+      document.getElementById("settingsBtn").hidden = !showNav;
+      document.getElementById("historyBtn").hidden = !showNav;
+
+      switch (state) {
+        case "onboarding":
+          document.getElementById("onboarding").hidden = false;
+          break;
+        case "morning":
+          document.getElementById("morningScreen").hidden = false;
+          renderMorning();
+          break;
+        case "day":
+          document.getElementById("dayScreen").hidden = false;
+          renderDay();
+          break;
+        case "evening":
+          document.getElementById("eveningScreen").hidden = false;
+          renderEvening();
+          break;
+        case "completed":
+          document.getElementById("completedScreen").hidden = false;
+          renderCompleted();
+          break;
+      }
+    }
+
+    // ── Notifications ──
+    let morningTimer = null;
+    let eveningTimer = null;
+
+    function scheduleNotifications() {
+      cancelNotifications();
+
+      const settings = getSettings();
+      if (!settings.notificationsEnabled) return;
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+      scheduleMorningNotification(settings.morningTime);
+      scheduleEveningNotification(settings.eveningTime);
+    }
+
+    function scheduleMorningNotification(timeStr) {
+      const [hours, minutes] = timeStr.split(":").map(Number);
+      const now = new Date();
+      const target = new Date();
+      target.setHours(hours, minutes, 0, 0);
+      if (target <= now) target.setDate(target.getDate() + 1);
+
+      const delay = target - now;
+      morningTimer = setTimeout(() => {
+        const todayEntry = getEntry(getDateKey(new Date()));
+        if (!todayEntry || !todayEntry.oneThing) {
+          new Notification("One Thing", {
+            body: "What's your ONE thing today?",
+            icon: "icon-192.png"
+          });
+        }
+        scheduleMorningNotification(timeStr);
+      }, delay);
+    }
+
+    function scheduleEveningNotification(timeStr) {
+      const [hours, minutes] = timeStr.split(":").map(Number);
+      const now = new Date();
+      const target = new Date();
+      target.setHours(hours, minutes, 0, 0);
+      if (target <= now) target.setDate(target.getDate() + 1);
+
+      const delay = target - now;
+      eveningTimer = setTimeout(() => {
+        const todayEntry = getEntry(getDateKey(new Date()));
+        if (todayEntry && todayEntry.oneThing && (todayEntry.completed === null || todayEntry.completed === undefined)) {
+          new Notification("One Thing", {
+            body: "Did you do it? \u201C" + todayEntry.oneThing + "\u201D",
+            icon: "icon-192.png"
+          });
+        }
+        scheduleEveningNotification(timeStr);
+      }, delay);
+    }
+
+    function cancelNotifications() {
+      if (morningTimer) { clearTimeout(morningTimer); morningTimer = null; }
+      if (eveningTimer) { clearTimeout(eveningTimer); eveningTimer = null; }
+    }
+
+    function setNotifStatus(msg) {
+      document.getElementById("notifStatus").textContent = msg;
+    }
+
+    // ── State Transition Timers ──
+    let stateTimer = null;
+    let midnightTimer = null;
+
+    function scheduleStateCheck() {
+      if (stateTimer) { clearTimeout(stateTimer); stateTimer = null; }
+      if (midnightTimer) { clearTimeout(midnightTimer); midnightTimer = null; }
+
+      const settings = getSettings();
+      const now = new Date();
+      const eveningTime = parseTimeToday(settings.eveningTime);
+
+      // Schedule evening transition
+      if (now < eveningTime) {
+        const delay = eveningTime - now;
+        stateTimer = setTimeout(() => {
+          renderState();
+          scheduleStateCheck();
+        }, delay);
+      }
+
+      // Schedule midnight rollover
+      const midnight = new Date();
+      midnight.setHours(24, 0, 0, 0);
+      const midnightDelay = midnight - now;
+      midnightTimer = setTimeout(() => {
+        reconcilePastEntries();
+        renderState();
+        scheduleNotifications();
+        scheduleStateCheck();
+      }, midnightDelay);
+    }
+
+    // ── Onboarding Flow ──
+    document.getElementById("onboardNext1").addEventListener("click", () => {
+      document.getElementById("onboardStep1").hidden = true;
+      document.getElementById("onboardStep2").hidden = false;
+    });
+
+    document.getElementById("onboardNext2").addEventListener("click", () => {
+      const morningTime = document.getElementById("onboardMorningTime").value || "07:00";
+      const eveningTime = document.getElementById("onboardEveningTime").value || "20:00";
+      saveSettings({ morningTime, eveningTime, notificationsEnabled: false });
+      document.getElementById("onboardStep2").hidden = true;
+      document.getElementById("onboardStep3").hidden = false;
+    });
+
+    document.getElementById("onboardEnableNotifs").addEventListener("click", async () => {
+      const settings = getSettings();
+      if ("Notification" in window) {
+        const permission = await Notification.requestPermission();
+        settings.notificationsEnabled = permission === "granted";
+      } else {
+        settings.notificationsEnabled = false;
+      }
+      saveSettings(settings);
+      finishOnboarding();
+    });
+
+    document.getElementById("onboardSkipNotifs").addEventListener("click", () => {
+      const settings = getSettings();
+      settings.notificationsEnabled = false;
+      saveSettings(settings);
+      finishOnboarding();
+    });
+
+    function finishOnboarding() {
+      localStorage.setItem("ot-onboarded", "true");
+      renderState();
+      scheduleNotifications();
+      scheduleStateCheck();
+    }
+
+    // ── Morning: Set the One Thing ──
+    const thingInput = document.getElementById("thingInput");
+    const setBtn = document.getElementById("setBtn");
+
+    thingInput.addEventListener("input", () => {
+      setBtn.disabled = !thingInput.value.trim();
+    });
+
+    thingInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && thingInput.value.trim()) {
+        setBtn.click();
+      }
+    });
+
+    setBtn.addEventListener("click", () => {
+      const text = thingInput.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const entry = {
+        date: getDateKey(now),
+        oneThing: text,
+        setAt: now.toISOString(),
+        completed: null,
+        completedAt: null
+      };
+      saveEntry(entry);
+      renderState();
+      scheduleStateCheck();
+    });
+
+    // ── Evening: Yes / No ──
+    document.getElementById("yesBtn").addEventListener("click", () => {
+      const todayKey = getDateKey(new Date());
+      const entry = getEntry(todayKey);
+      if (!entry) return;
+      entry.completed = true;
+      entry.completedAt = new Date().toISOString();
+      saveEntry(entry);
+      renderState();
+    });
+
+    document.getElementById("noBtn").addEventListener("click", () => {
+      const todayKey = getDateKey(new Date());
+      const entry = getEntry(todayKey);
+      if (!entry) return;
+      entry.completed = false;
+      entry.completedAt = new Date().toISOString();
+      saveEntry(entry);
+      renderState();
+    });
+
+    // ── History ──
+    function renderHistory() {
+      const entries = getEntries();
+      const container = document.getElementById("historyList");
+      container.innerHTML = "";
+
+      const sortedDates = Object.keys(entries).sort().reverse();
+
+      if (sortedDates.length === 0) {
+        container.innerHTML = '<p class="history-empty">No entries yet.<br>Set your first one thing tomorrow morning!</p>';
+        return;
+      }
+
+      for (const dateKey of sortedDates) {
+        const entry = entries[dateKey];
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        let statusMarker, statusClass;
+        if (entry.completed === true) {
+          statusMarker = "\u2713";
+          statusClass = "history-done";
+        } else if (entry.completed === false) {
+          statusMarker = "\u2717";
+          statusClass = "history-missed";
+        } else {
+          statusMarker = "\u2014";
+          statusClass = "history-pending";
+        }
+
+        item.innerHTML = `
+          <span class="history-status ${statusClass}">${statusMarker}</span>
+          <div class="history-details">
+            <span class="history-date">${formatDateDisplay(dateKey)}</span>
+            <span class="history-thing">${escapeHtml(entry.oneThing || "Not set")}</span>
+          </div>
+        `;
+        container.appendChild(item);
+      }
+    }
+
+    document.getElementById("historyBtn").addEventListener("click", () => {
+      renderHistory();
+      document.getElementById("historyOverlay").hidden = false;
+    });
+
+    document.getElementById("historyClose").addEventListener("click", () => {
+      document.getElementById("historyOverlay").hidden = true;
+    });
+
+    // ── Settings Panel ──
+    const overlay = document.getElementById("overlay");
+    const panel = document.getElementById("panel");
+
+    function openSettings() {
+      const settings = getSettings();
+      document.getElementById("settingsMorningTime").value = settings.morningTime;
+      document.getElementById("settingsEveningTime").value = settings.eveningTime;
+      document.getElementById("notifToggle").checked = settings.notificationsEnabled;
+
+      overlay.classList.add("open");
+      panel.classList.add("open");
+    }
+
+    function closeSettings() {
+      overlay.classList.remove("open");
+      panel.classList.remove("open");
+    }
+
+    document.getElementById("settingsBtn").addEventListener("click", openSettings);
+    overlay.addEventListener("click", closeSettings);
+    document.getElementById("panelClose").addEventListener("click", closeSettings);
+
+    // Settings: notification toggle
+    document.getElementById("notifToggle").addEventListener("change", async () => {
+      const toggle = document.getElementById("notifToggle");
+      const settings = getSettings();
+
+      if (toggle.checked) {
+        if (!("Notification" in window)) {
+          setNotifStatus("Notifications not supported in this browser.");
+          toggle.checked = false;
+          return;
+        }
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+          setNotifStatus("Permission denied. Check browser settings.");
+          toggle.checked = false;
+          return;
+        }
+        setNotifStatus("");
+        settings.notificationsEnabled = true;
+      } else {
+        settings.notificationsEnabled = false;
+        setNotifStatus("");
+      }
+
+      saveSettings(settings);
+      scheduleNotifications();
+    });
+
+    // Settings: time changes
+    document.getElementById("settingsMorningTime").addEventListener("change", () => {
+      const settings = getSettings();
+      settings.morningTime = document.getElementById("settingsMorningTime").value;
+      saveSettings(settings);
+      scheduleNotifications();
+      scheduleStateCheck();
+    });
+
+    document.getElementById("settingsEveningTime").addEventListener("change", () => {
+      const settings = getSettings();
+      settings.eveningTime = document.getElementById("settingsEveningTime").value;
+      saveSettings(settings);
+      scheduleNotifications();
+      scheduleStateCheck();
+      renderState();
+    });
+
+    // Settings: theme toggle
+    const themeToggle = document.getElementById("themeToggle");
+
+    themeToggle.addEventListener("change", () => {
+      const isDark = themeToggle.checked;
+      document.body.classList.toggle("dark", isDark);
+      localStorage.setItem("ot-theme", isDark ? "dark" : "light");
+      document.getElementById("themeLabel").textContent = isDark ? "Dark Mode" : "Light Mode";
+      const meta = document.querySelector('meta[name="theme-color"]');
+      meta.content = isDark ? "#1A1A1A" : "#FAFAFA";
+    });
+
+    // Settings: clear history
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      document.getElementById("confirmOverlay").hidden = false;
+    });
+
+    document.getElementById("confirmCancel").addEventListener("click", () => {
+      document.getElementById("confirmOverlay").hidden = true;
+    });
+
+    document.getElementById("confirmDelete").addEventListener("click", () => {
+      localStorage.removeItem("ot-entries");
+      document.getElementById("confirmOverlay").hidden = true;
+      closeSettings();
+      renderState();
+    });
+
+    // ── Visibility Change ──
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && isOnboarded()) {
+        reconcilePastEntries();
+        renderState();
+        scheduleNotifications();
+        scheduleStateCheck();
+      }
+    });
+
+    // ── Service Worker ──
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    // ── Initialize ──
+    function init() {
+      // Theme
+      const savedTheme = localStorage.getItem("ot-theme");
+      if (savedTheme === "dark") {
+        document.body.classList.add("dark");
+        themeToggle.checked = true;
+        document.getElementById("themeLabel").textContent = "Dark Mode";
+        document.querySelector('meta[name="theme-color"]').content = "#1A1A1A";
+      }
+
+      // Reconcile past incomplete entries
+      reconcilePastEntries();
+
+      // Render current state
+      renderState();
+
+      // Schedule notifications and state checks
+      if (isOnboarded()) {
+        scheduleNotifications();
+        scheduleStateCheck();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
