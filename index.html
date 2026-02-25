@@ -311,50 +311,10 @@
 
     /* ── Evening Screen ── */
     .evening-prompt {
-      font-size: 22px;
-      font-weight: 600;
-      color: var(--text);
-      margin-top: 8px;
-    }
-
-    .yes-no-buttons {
-      display: flex;
-      gap: 16px;
-      width: 100%;
-      max-width: 300px;
-    }
-
-    .yes-btn, .no-btn {
-      flex: 1;
-      padding: 16px 24px;
-      border: none;
-      border-radius: 14px;
-      font-size: 17px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
-    }
-    .yes-btn {
-      background: var(--accent);
-      color: #000;
-    }
-    .yes-btn:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 20px var(--accent-glow);
-    }
-    .no-btn {
-      background: var(--danger);
-      color: #FFF;
-    }
-    .no-btn:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 20px var(--danger-glow);
-    }
-    .yes-btn:active, .no-btn:active {
-      transform: translateY(0);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 4px;
     }
 
     /* ── Completed Screen ── */
@@ -757,6 +717,114 @@
     }
     .confirm-delete:hover { opacity: 0.9; }
 
+    /* ── Suggestion Chips ── */
+    .suggestions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .suggestions-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-tertiary);
+    }
+
+    .suggestion-chip {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.15s;
+      line-height: 1.4;
+    }
+    .suggestion-chip:hover {
+      border-color: var(--accent-dim);
+      background: var(--btn-hover);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+    .suggestion-chip:active {
+      transform: translateY(0);
+    }
+
+    /* ── Onboarding Toggle Row ── */
+    .time-row-with-toggle {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      gap: 12px;
+    }
+    .time-row-with-toggle .time-row {
+      flex: 1;
+      transition: opacity 0.3s;
+    }
+    .time-row-with-toggle .time-row.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .time-row-with-toggle .toggle {
+      flex-shrink: 0;
+    }
+
+    /* ── Tap-to-Complete (Day Screen) ── */
+    .the-thing-tappable {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+      letter-spacing: -0.3px;
+      max-width: 100%;
+      word-wrap: break-word;
+      cursor: pointer;
+      padding: 16px 24px;
+      border-radius: 16px;
+      border: 2px dashed var(--card-border);
+      transition: border-color 0.3s, background 0.3s, transform 0.15s;
+      position: relative;
+    }
+    .the-thing-tappable:hover {
+      border-color: var(--accent-dim);
+      background: var(--accent-glow);
+    }
+    .the-thing-tappable:active {
+      transform: scale(0.98);
+    }
+
+    .tap-hint {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tap-hint svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ── Completion animation ── */
+    @keyframes completePulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); border-color: var(--accent); background: var(--accent-glow); }
+      100% { transform: scale(1); }
+    }
+    .the-thing-tappable.completing {
+      animation: completePulse 0.4s ease;
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
     /* ── Animation ── */
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(12px); }
@@ -794,15 +862,27 @@
 
     <div class="onboard-step" id="onboardStep2" hidden>
       <h2 style="font-size: 22px; font-weight: 700;">When should we check in?</h2>
-      <p class="onboard-subtitle">We'll send a morning reminder and an evening check-in.</p>
+      <p class="onboard-subtitle">Toggle on the reminders you want. You can have both, just one, or neither.</p>
       <div class="onboard-form">
-        <div class="time-row">
-          <label for="onboardMorningTime">Morning prompt</label>
-          <input type="time" class="time-input" id="onboardMorningTime" value="07:00">
+        <div class="time-row-with-toggle">
+          <label class="toggle">
+            <input type="checkbox" id="onboardMorningToggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+          <div class="time-row" id="onboardMorningRow">
+            <label for="onboardMorningTime">Morning prompt</label>
+            <input type="time" class="time-input" id="onboardMorningTime" value="07:00">
+          </div>
         </div>
-        <div class="time-row">
-          <label for="onboardEveningTime">Evening check-in</label>
-          <input type="time" class="time-input" id="onboardEveningTime" value="20:00">
+        <div class="time-row-with-toggle">
+          <label class="toggle">
+            <input type="checkbox" id="onboardEveningToggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+          <div class="time-row" id="onboardEveningRow">
+            <label for="onboardEveningTime">Evening check-in</label>
+            <input type="time" class="time-input" id="onboardEveningTime" value="20:00">
+          </div>
         </div>
       </div>
       <button class="primary-btn" id="onboardNext2">Continue</button>
@@ -822,30 +902,38 @@
       <p class="prompt-text">What's the <strong>ONE</strong> thing<br>that matters today?</p>
       <input type="text" class="thing-input" id="thingInput" placeholder="Type your one thing..." maxlength="200" autocomplete="off">
       <button class="primary-btn" id="setBtn" disabled>Set</button>
+      <div class="suggestions" id="suggestionsContainer">
+        <p class="suggestions-label">Or try one of these</p>
+      </div>
       <div class="streaks" id="morningStreaks"></div>
     </div>
   </div>
 
-  <!-- ── Day Screen ── -->
+  <!-- ── Day Screen (tap to complete) ── -->
   <div class="screen" id="dayScreen" hidden>
     <div class="screen-content">
       <p class="state-label">Today's one thing</p>
-      <p class="the-thing" id="dayThing"></p>
+      <p class="the-thing-tappable" id="dayThing" role="button" tabindex="0"></p>
+      <p class="tap-hint" id="dayTapHint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+        Tap when done
+      </p>
       <p class="set-time" id="daySetTime"></p>
       <div class="streaks" id="dayStreaks"></div>
     </div>
   </div>
 
-  <!-- ── Evening Screen ── -->
+  <!-- ── Evening Screen (tap to complete) ── -->
   <div class="screen" id="eveningScreen" hidden>
     <div class="screen-content">
       <p class="state-label">Your one thing today</p>
-      <p class="the-thing" id="eveningThing"></p>
+      <p class="the-thing-tappable" id="eveningThing" role="button" tabindex="0"></p>
+      <p class="tap-hint" id="eveningTapHint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+        Tap when done
+      </p>
       <p class="evening-prompt">Did you do it?</p>
-      <div class="yes-no-buttons">
-        <button class="yes-btn" id="yesBtn">Yes</button>
-        <button class="no-btn" id="noBtn">No</button>
-      </div>
+      <div class="streaks" id="eveningStreaks"></div>
     </div>
   </div>
 
@@ -890,23 +978,26 @@
     <!-- Notifications -->
     <div class="setting-group">
       <div class="section-label">Notifications</div>
-      <div class="setting-row">
-        <div>
-          <div class="setting-label">Enable notifications</div>
-        </div>
-        <label class="toggle">
-          <input type="checkbox" id="notifToggle">
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
       <div class="notif-status" id="notifStatus"></div>
       <div class="setting-row">
         <div class="setting-label">Morning prompt</div>
-        <input type="time" class="time-input" id="settingsMorningTime" value="07:00">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <input type="time" class="time-input" id="settingsMorningTime" value="07:00">
+          <label class="toggle">
+            <input type="checkbox" id="settingsMorningToggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
       </div>
       <div class="setting-row">
         <div class="setting-label">Evening check-in</div>
-        <input type="time" class="time-input" id="settingsEveningTime" value="20:00">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <input type="time" class="time-input" id="settingsEveningTime" value="20:00">
+          <label class="toggle">
+            <input type="checkbox" id="settingsEveningToggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
       </div>
     </div>
 
@@ -1004,11 +1095,21 @@
 
     function getSettings() {
       const raw = localStorage.getItem("ot-settings");
-      return raw ? JSON.parse(raw) : {
+      const defaults = {
         morningTime: "07:00",
         eveningTime: "20:00",
-        notificationsEnabled: false
+        morningNotif: false,
+        eveningNotif: false
       };
+      if (!raw) return defaults;
+      const saved = JSON.parse(raw);
+      // Migrate old single-toggle format
+      if ("notificationsEnabled" in saved && !("morningNotif" in saved)) {
+        saved.morningNotif = saved.notificationsEnabled;
+        saved.eveningNotif = saved.notificationsEnabled;
+        delete saved.notificationsEnabled;
+      }
+      return { ...defaults, ...saved };
     }
 
     function saveSettings(settings) {
@@ -1078,6 +1179,88 @@
       `;
     }
 
+    // ── Daily Suggestions ──
+    const SUGGESTIONS = [
+      "Have that conversation you've been putting off",
+      "Finish the thing that's been 90% done for weeks",
+      "Move your body for 30 minutes",
+      "Write down what's been weighing on your mind",
+      "Reach out to someone you miss",
+      "Clear your desk or workspace completely",
+      "Read for one uninterrupted hour",
+      "Cook a proper meal from scratch",
+      "Say no to something that doesn't serve you",
+      "Ship the thing — done is better than perfect",
+      "Take a long walk without your phone",
+      "Apologize to someone you owe it to",
+      "Start the project you've been overthinking",
+      "Do the boring admin task you keep ignoring",
+      "Spend quality time with someone you love",
+      "Write a handwritten note to someone",
+      "Tackle your inbox to zero",
+      "Organize that one messy drawer or folder",
+      "Learn one new thing deeply, not shallowly",
+      "Do the hardest thing on your list first",
+      "Set a boundary you've been avoiding",
+      "Drink only water today",
+      "Meditate for 15 minutes — actually sit still",
+      "Review your finances for 30 minutes",
+      "Go to bed an hour early tonight",
+      "Unsubscribe from 10 things cluttering your inbox",
+      "Ask for help with something you're stuck on",
+      "Make a decision you've been delaying",
+      "Do something kind for a stranger",
+      "Spend an hour on your most important goal",
+      "Leave your comfort zone in one small way",
+      "Create something — anything — from scratch",
+      "Reconnect with an old friend",
+      "Plan tomorrow before today ends",
+      "Single-task: one thing at a time, all day",
+      "Fix that thing in your home that's been broken",
+      "Stretch for 20 minutes",
+      "Compliment three people genuinely",
+      "Delete apps you haven't used in a month",
+      "Spend 30 minutes on a hobby, not a screen"
+    ];
+
+    function getDailySuggestions() {
+      // Use today's date as a seed so suggestions are consistent per day
+      const today = getDateKey(new Date());
+      let seed = 0;
+      for (let i = 0; i < today.length; i++) {
+        seed = ((seed << 5) - seed) + today.charCodeAt(i);
+        seed = seed & seed; // Convert to 32-bit integer
+      }
+      seed = Math.abs(seed);
+
+      // Pick 3 unique suggestions deterministically from the pool
+      const pool = [...SUGGESTIONS];
+      const picks = [];
+      for (let i = 0; i < 3 && pool.length > 0; i++) {
+        const idx = (seed + i * 7919) % pool.length; // 7919 is a prime for spread
+        picks.push(pool.splice(idx, 1)[0]);
+      }
+      return picks;
+    }
+
+    function renderSuggestions() {
+      const container = document.getElementById("suggestionsContainer");
+      const suggestions = getDailySuggestions();
+      container.innerHTML = '<p class="suggestions-label">Or try one of these</p>';
+      for (const text of suggestions) {
+        const chip = document.createElement("button");
+        chip.className = "suggestion-chip";
+        chip.textContent = text;
+        chip.addEventListener("click", () => {
+          const input = document.getElementById("thingInput");
+          input.value = text;
+          input.dispatchEvent(new Event("input")); // trigger enable/disable of Set btn
+          input.focus();
+        });
+        container.appendChild(chip);
+      }
+    }
+
     // ── Reconcile Past Entries ──
     function reconcilePastEntries() {
       const entries = getEntries();
@@ -1116,6 +1299,7 @@
     function renderMorning() {
       document.getElementById("thingInput").value = "";
       document.getElementById("setBtn").disabled = true;
+      renderSuggestions();
       renderStreaks("morningStreaks");
     }
 
@@ -1126,6 +1310,7 @@
 
       document.getElementById("dayThing").textContent = entry.oneThing;
       document.getElementById("daySetTime").textContent = "Set at " + formatTime(entry.setAt);
+      document.getElementById("dayTapHint").hidden = false;
       renderStreaks("dayStreaks");
     }
 
@@ -1135,6 +1320,8 @@
       if (!entry) return;
 
       document.getElementById("eveningThing").textContent = entry.oneThing;
+      document.getElementById("eveningTapHint").hidden = false;
+      renderStreaks("eveningStreaks");
     }
 
     function renderCompleted() {
@@ -1207,11 +1394,10 @@
       cancelNotifications();
 
       const settings = getSettings();
-      if (!settings.notificationsEnabled) return;
       if (!("Notification" in window) || Notification.permission !== "granted") return;
 
-      scheduleMorningNotification(settings.morningTime);
-      scheduleEveningNotification(settings.eveningTime);
+      if (settings.morningNotif) scheduleMorningNotification(settings.morningTime);
+      if (settings.eveningNotif) scheduleEveningNotification(settings.eveningTime);
     }
 
     function scheduleMorningNotification(timeStr) {
@@ -1302,29 +1488,61 @@
       document.getElementById("onboardStep2").hidden = false;
     });
 
+    // Onboarding step 2: toggle enables/disables time row
+    document.getElementById("onboardMorningToggle").addEventListener("change", (e) => {
+      document.getElementById("onboardMorningRow").classList.toggle("disabled", !e.target.checked);
+    });
+    document.getElementById("onboardEveningToggle").addEventListener("change", (e) => {
+      document.getElementById("onboardEveningRow").classList.toggle("disabled", !e.target.checked);
+    });
+
     document.getElementById("onboardNext2").addEventListener("click", () => {
       const morningTime = document.getElementById("onboardMorningTime").value || "07:00";
       const eveningTime = document.getElementById("onboardEveningTime").value || "20:00";
-      saveSettings({ morningTime, eveningTime, notificationsEnabled: false });
+      const morningOn = document.getElementById("onboardMorningToggle").checked;
+      const eveningOn = document.getElementById("onboardEveningToggle").checked;
+
+      saveSettings({
+        morningTime,
+        eveningTime,
+        morningNotif: false, // will be set after permission
+        eveningNotif: false,
+        _wantMorning: morningOn,  // temp flags for permission step
+        _wantEvening: eveningOn
+      });
+
+      // If neither notification wanted, skip the permission step entirely
+      if (!morningOn && !eveningOn) {
+        saveSettings({ morningTime, eveningTime, morningNotif: false, eveningNotif: false });
+        finishOnboarding();
+        return;
+      }
+
       document.getElementById("onboardStep2").hidden = true;
       document.getElementById("onboardStep3").hidden = false;
     });
 
     document.getElementById("onboardEnableNotifs").addEventListener("click", async () => {
       const settings = getSettings();
+      let granted = false;
       if ("Notification" in window) {
         const permission = await Notification.requestPermission();
-        settings.notificationsEnabled = permission === "granted";
-      } else {
-        settings.notificationsEnabled = false;
+        granted = permission === "granted";
       }
+      settings.morningNotif = granted && !!settings._wantMorning;
+      settings.eveningNotif = granted && !!settings._wantEvening;
+      delete settings._wantMorning;
+      delete settings._wantEvening;
       saveSettings(settings);
       finishOnboarding();
     });
 
     document.getElementById("onboardSkipNotifs").addEventListener("click", () => {
       const settings = getSettings();
-      settings.notificationsEnabled = false;
+      settings.morningNotif = false;
+      settings.eveningNotif = false;
+      delete settings._wantMorning;
+      delete settings._wantEvening;
       saveSettings(settings);
       finishOnboarding();
     });
@@ -1367,25 +1585,35 @@
       scheduleStateCheck();
     });
 
-    // ── Evening: Yes / No ──
-    document.getElementById("yesBtn").addEventListener("click", () => {
+    // ── Tap to Complete (Day and Evening screens) ──
+    function handleTapComplete(elementId) {
+      const el = document.getElementById(elementId);
       const todayKey = getDateKey(new Date());
       const entry = getEntry(todayKey);
       if (!entry) return;
-      entry.completed = true;
-      entry.completedAt = new Date().toISOString();
-      saveEntry(entry);
-      renderState();
+
+      // Play animation, then transition
+      el.classList.add("completing");
+      setTimeout(() => {
+        entry.completed = true;
+        entry.completedAt = new Date().toISOString();
+        saveEntry(entry);
+        renderState();
+      }, 450);
+    }
+
+    document.getElementById("dayThing").addEventListener("click", () => {
+      handleTapComplete("dayThing");
+    });
+    document.getElementById("dayThing").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") handleTapComplete("dayThing");
     });
 
-    document.getElementById("noBtn").addEventListener("click", () => {
-      const todayKey = getDateKey(new Date());
-      const entry = getEntry(todayKey);
-      if (!entry) return;
-      entry.completed = false;
-      entry.completedAt = new Date().toISOString();
-      saveEntry(entry);
-      renderState();
+    document.getElementById("eveningThing").addEventListener("click", () => {
+      handleTapComplete("eveningThing");
+    });
+    document.getElementById("eveningThing").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") handleTapComplete("eveningThing");
     });
 
     // ── History ──
@@ -1446,7 +1674,8 @@
       const settings = getSettings();
       document.getElementById("settingsMorningTime").value = settings.morningTime;
       document.getElementById("settingsEveningTime").value = settings.eveningTime;
-      document.getElementById("notifToggle").checked = settings.notificationsEnabled;
+      document.getElementById("settingsMorningToggle").checked = settings.morningNotif;
+      document.getElementById("settingsEveningToggle").checked = settings.eveningNotif;
 
       overlay.classList.add("open");
       panel.classList.add("open");
@@ -1461,9 +1690,9 @@
     overlay.addEventListener("click", closeSettings);
     document.getElementById("panelClose").addEventListener("click", closeSettings);
 
-    // Settings: notification toggle
-    document.getElementById("notifToggle").addEventListener("change", async () => {
-      const toggle = document.getElementById("notifToggle");
+    // Settings: per-notification toggles
+    async function handleNotifToggle(toggleId, settingsKey) {
+      const toggle = document.getElementById(toggleId);
       const settings = getSettings();
 
       if (toggle.checked) {
@@ -1472,21 +1701,30 @@
           toggle.checked = false;
           return;
         }
-        const permission = await Notification.requestPermission();
-        if (permission !== "granted") {
-          setNotifStatus("Permission denied. Check browser settings.");
-          toggle.checked = false;
-          return;
+        if (Notification.permission !== "granted") {
+          const permission = await Notification.requestPermission();
+          if (permission !== "granted") {
+            setNotifStatus("Permission denied. Check browser settings.");
+            toggle.checked = false;
+            return;
+          }
         }
         setNotifStatus("");
-        settings.notificationsEnabled = true;
+        settings[settingsKey] = true;
       } else {
-        settings.notificationsEnabled = false;
+        settings[settingsKey] = false;
         setNotifStatus("");
       }
 
       saveSettings(settings);
       scheduleNotifications();
+    }
+
+    document.getElementById("settingsMorningToggle").addEventListener("change", () => {
+      handleNotifToggle("settingsMorningToggle", "morningNotif");
+    });
+    document.getElementById("settingsEveningToggle").addEventListener("change", () => {
+      handleNotifToggle("settingsEveningToggle", "eveningNotif");
     });
 
     // Settings: time changes
